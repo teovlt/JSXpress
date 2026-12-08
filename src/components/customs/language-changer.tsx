@@ -1,51 +1,36 @@
 import { useTranslation } from "react-i18next";
-import { FR, GB } from "country-flag-icons/react/3x2";
+import { type Locale, localeNames, locales } from "@/lib/i18n";
+import { Button } from "../ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { Globe } from "lucide-react";
-import { getFullNamesOfLocales, listOfLocales } from "@/lib/i18n";
-import { Button } from "../ui/button";
-import { toast } from "sonner";
 
 export const LanguageChanger = () => {
-  const {
-    i18n: { changeLanguage, language, t },
-  } = useTranslation();
-
-  const handleChangeLanguage = (l: string) => {
-    localStorage.setItem("i18nextLng", l);
-    changeLanguage(l);
-    toast.success(t("navbar.languageChanged"));
-  };
+  const { i18n, t } = useTranslation();
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild className="cursor-pointer text-primary">
-        <Button variant="outline" size="sm">
-          <Globe className="w-5 h-5" />
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="sm" aria-label={t("navbar.language")}>
+          {i18n.resolvedLanguage?.toUpperCase()}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-40">
+      <DropdownMenuContent align="end">
         <DropdownMenuLabel>{t("navbar.language")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {listOfLocales.map((l) => (
-          <DropdownMenuItem
-            key={l}
-            onClick={() => handleChangeLanguage(l)}
-            className={` cursor-pointer flex items-center ${language === l ? "bg-secondary" : ""}`}
-          >
-            {l === "fr" && <FR />}
-            {l === "en" && <GB />}
-
-            {getFullNamesOfLocales(l)}
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuRadioGroup value={i18n.resolvedLanguage} onValueChange={(locale) => i18n.changeLanguage(locale)}>
+          {locales.map((locale: Locale) => (
+            <DropdownMenuRadioItem key={locale} value={locale}>
+              {localeNames[locale]}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

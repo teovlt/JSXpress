@@ -1,13 +1,20 @@
-import { Button } from "../ui/button";
 import { Moon, Sun } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/providers/theme-provider";
+import { Button } from "../ui/button";
 
 export const ThemeChanger = () => {
-  const { setTheme, theme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const { t } = useTranslation();
+
   return (
-    <Button variant="outline" className="cursor-pointer" size="sm" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
-      <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-      <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+    <Button
+      variant="outline"
+      size="sm"
+      aria-label={t("navbar.toggleTheme")}
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+    >
+      {resolvedTheme === "dark" ? <Moon /> : <Sun />}
     </Button>
   );
 };

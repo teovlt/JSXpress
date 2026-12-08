@@ -1,64 +1,54 @@
 import { Menu } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-
-import { Separator } from "@/components/ui/separator";
+import { NavLink } from "react-router";
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { ThemeChanger } from "./theme-changer";
 import { LanguageChanger } from "./language-changer";
+import { ThemeChanger } from "./theme-changer";
+
+/** Add a page here and it shows in both the desktop and the mobile menu. */
+const links = [{ to: "/", labelKey: "navbar.home" }];
 
 export const Navbar = () => {
   const [open, setOpen] = useState(false);
   const { t } = useTranslation();
 
-  const close = () => setOpen(false);
+  const navLinks = (onClick?: () => void) =>
+    links.map(({ to, labelKey }) => (
+      <NavLink key={to} to={to} end onClick={onClick} className="text-sm font-medium aria-[current=page]:underline">
+        {t(labelKey)}
+      </NavLink>
+    ));
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
+    <header className="sticky top-0 z-50 border-b bg-background">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Logo */}
-        <Link to="/" onClick={close} className="text-xl font-bold hover:opacity-80 transition-colors">
-          YourLogo
-        </Link>
+        <NavLink to="/" className="font-semibold">
+          {t("site.name")}
+        </NavLink>
 
-        {/* Desktop */}
-        <nav className="hidden md:flex items-center space-x-4">
-          <Link to="/" className="text-sm font-medium hover:text-muted-foreground transition-colors">
-            {t("navbar.home")}
-          </Link>
-          <Separator orientation="vertical" className="h-6" />
+        <nav className="hidden items-center gap-4 md:flex">
+          {navLinks()}
           <ThemeChanger />
           <LanguageChanger />
         </nav>
 
-        {/* Mobile */}
-        <div className="flex md:hidden">
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Menu className="h-8 w-8 cursor-pointer" />
-            </SheetTrigger>
-            <SheetContent className="flex flex-col gap-4 p-4">
-              <SheetTitle />
-              <div className="flex items-center justify-between">
-                <Link to="/" onClick={close} className="text-xl font-bold hover:opacity-80 transition-colors">
-                  YourLogo
-                </Link>
-              </div>
-
-              <Separator />
-
-              <Link to="/" onClick={close} className="text-base font-medium hover:text-muted-foreground transition-colors">
-                {t("navbar.home")}
-              </Link>
-
-              <Separator />
-
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild className="md:hidden">
+            <Button variant="ghost" size="icon" aria-label={t("navbar.openMenu")}>
+              <Menu />
+            </Button>
+          </SheetTrigger>
+          <SheetContent className="gap-4 p-4">
+            <SheetTitle>{t("site.name")}</SheetTitle>
+            <nav className="flex flex-col gap-4">{navLinks(() => setOpen(false))}</nav>
+            <div className="flex gap-2">
               <ThemeChanger />
               <LanguageChanger />
-            </SheetContent>
-          </Sheet>
-        </div>
+            </div>
+          </SheetContent>
+        </Sheet>
       </div>
     </header>
   );

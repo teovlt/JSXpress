@@ -1,13 +1,17 @@
 {
+  "site": {
+    "name": "JSXpress"
+  },
   "pages": {
     "home": {
-      "home": "Home"
+      "title": "Home"
     }
   },
   "navbar": {
     "home": "Home",
     "language": "Language",
-    "languageChanged": "Language changed to English."
+    "openMenu": "Open the menu",
+    "toggleTheme": "Toggle theme"
   },
   "footer": {
     "rights": "Your company. All rights reserved."

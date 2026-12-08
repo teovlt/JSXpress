@@ -1,19 +1,20 @@
+import "./styles/index.css";
+import "./lib/i18n";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./styles/index.css";
-import { App } from "./App";
-import "./lib/i18n";
-import { BrowserRouter } from "react-router-dom";
-import { ThemeProvider } from "./providers/theme-provider";
+import { RouterProvider } from "react-router";
 import { Toaster } from "./components/ui/sonner";
+import { ThemeProvider } from "./providers/theme-provider";
+import { router } from "./router/routes";
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root");
+if (!root) throw new Error("#root is missing from index.html");
+
+createRoot(root).render(
   <StrictMode>
-    <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
-      <BrowserRouter>
-        <App />
-        <Toaster />
-      </BrowserRouter>
+    <ThemeProvider defaultTheme="system">
+      <RouterProvider router={router} />
+      <Toaster />
     </ThemeProvider>
   </StrictMode>,
 );

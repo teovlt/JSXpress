@@ -117,4 +117,8 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Structure only: keeps the footer at the bottom of short pages */
+  #root {
+    @apply flex min-h-svh flex-col;
+  }
 }
