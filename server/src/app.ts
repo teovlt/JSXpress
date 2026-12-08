@@ -5,13 +5,25 @@ import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import { isAppPage, isPrivatePage } from "../../shared/routes.ts";
 import { type Auth, CLIENT_IP_HEADER } from "./auth/auth.ts";
+import type { BackupService } from "./backups/service.ts";
 import { isDatabaseReady } from "./config/db.ts";
 import type { Env } from "./config/env.ts";
-import { apiRouter } from "./routes/index.ts";
+import type { Mailer } from "./email/mailer.ts";
+import { adminRouter } from "./routes/admin.ts";
+import { contactRouter } from "./routes/contact.ts";
 
+/**
+ * Each service is optional so tests can build only what they exercise; index.ts always passes all of them.
+ * Without auth, /api/auth and /api/admin are not mounted; without a mailer, /api/contact is not.
+ */
 interface AppOptions {
-  /** Without it (some tests), /api/auth is not mounted. */
   auth?: Auth;
+  mailer?: Mailer;
+  /** Where contact messages go, and the site name in their subject. */
+  contact?: { to?: string; siteName: string };
+  backups?: BackupService;
+  /** BACKUP_CRON when a schedule is running, null otherwise (shown in the back office). */
+  backupSchedule?: string | null;
   staticDir?: Env["STATIC_DIR"];
   trustProxy?: Env["TRUST_PROXY"];
   /** Injected by tests; defaults to the real Mongoose connection state. */
@@ -19,7 +31,16 @@ interface AppOptions {
 }
 
 /** Builds the Express app without listening, so tests can drive it with supertest. */
-export const createApp = ({ auth, staticDir, trustProxy = 0, isDatabaseReady: dbReady = isDatabaseReady }: AppOptions = {}) => {
+export const createApp = ({
+  auth,
+  mailer,
+  contact = { siteName: "JSXpress" },
+  backups,
+  backupSchedule = null,
+  staticDir,
+  trustProxy = 0,
+  isDatabaseReady: dbReady = isDatabaseReady,
+}: AppOptions = {}) => {
   const app = express();
   app.set("trust proxy", trustProxy);
   app.disable("x-powered-by");
@@ -43,7 +64,9 @@ export const createApp = ({ auth, staticDir, trustProxy = 0, isDatabaseReady: db
   }
 
   app.use(express.json({ limit: "100kb" }));
-  app.use("/api", apiRouter);
+  // One router per feature
+  if (mailer) app.use("/api/contact", contactRouter({ mailer, to: contact.to, siteName: contact.siteName }));
+  if (auth && backups) app.use("/api/admin", adminRouter({ auth, backups, backupSchedule }));
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Not found" });
   });

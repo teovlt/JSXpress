@@ -13,6 +13,7 @@ export const router = createBrowserRouter([
     element: <LayoutWrapper />,
     children: [
       { path: paths.home, element: <Home /> },
+      { path: paths.contact, lazy: async () => ({ Component: (await import("@/pages/Contact")).Contact }) },
       { path: "*", element: <NotFound /> },
     ],
   },
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
     lazy: async () => ({ Component: (await import("@/pages/Admin/layout")).AdminLayout }),
     children: [
       { index: true, lazy: async () => ({ Component: (await import("@/pages/Admin/Users")).AdminUsers }) },
+      { path: paths.adminBackups, lazy: async () => ({ Component: (await import("@/pages/Admin/Backups")).AdminBackups }) },
       { path: "*", element: <NotFound /> },
     ],
   },

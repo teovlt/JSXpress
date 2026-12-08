@@ -24,12 +24,40 @@ const schema = z
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 
     /** Public URL of the site, without a trailing slash. Sign-in requests from any other origin are refused. */
-    SITE_URL: z
-      .url()
-      .transform((url) => url.replace(/\/+$/, ""))
-      .optional(),
+    SITE_URL: optionalString.pipe(
+      z
+        .url()
+        .transform((url) => url.replace(/\/+$/, ""))
+        .optional(),
+    ),
     /** Signs the session cookies. */
-    AUTH_SECRET: z.string().min(32, "must be at least 32 characters (openssl rand -hex 32)").optional(),
+    AUTH_SECRET: optionalString.pipe(z.string().min(32, "must be at least 32 characters (openssl rand -hex 32)").optional()),
+
+    /** Shown in email subjects and backup file names. */
+    SITE_NAME: z.string().trim().min(1).default("JSXpress"),
+
+    /** Emails (contact form, backup copies). Without a key they are printed in the logs instead. */
+    RESEND_API_KEY: optionalString,
+    /** Sender, on a domain verified in Resend. onboarding@resend.dev only delivers to your own Resend address. */
+    MAIL_FROM: z.string().trim().min(3).default("JSXpress <onboarding@resend.dev>"),
+    /** Inbox that receives the contact form's messages. */
+    CONTACT_EMAIL: optionalString.pipe(z.email().optional()),
+
+    /** 64 hexadecimal characters (openssl rand -hex 32). Without it, a backup cannot be read: keep a copy off the server. */
+    BACKUP_ENCRYPTION_KEY: optionalString.pipe(
+      z
+        .string()
+        .regex(/^[0-9a-fA-F]{64}$/, "must be 64 hexadecimal characters (openssl rand -hex 32)")
+        .optional(),
+    ),
+    BACKUP_DIR: z.string().trim().min(1).default("./backups"),
+    /** When the automatic backup runs, in cron syntax ("0 3 * * *": every night at 3:00). "off" disables it. */
+    BACKUP_CRON: z.string().trim().min(1).default("0 3 * * *"),
+    BACKUP_TIMEZONE: z.string().trim().min(1).default("Europe/Paris"),
+    /** Number of backups kept on the server; older ones are deleted after each new one. */
+    BACKUP_RETENTION: z.coerce.number().int().min(1).default(14),
+    /** Also email each backup there (needs Resend): a copy that survives the server. */
+    BACKUP_EMAIL: optionalString.pipe(z.email().optional()),
 
     /** First admin, created at startup while the database has no user (see auth/seed.ts). */
     ADMIN_EMAIL: optionalString.pipe(z.email().optional()),
@@ -44,6 +72,8 @@ const schema = z
     if (!env.SITE_URL) ctx.addIssue({ code: "custom", path: ["SITE_URL"], message: "is required in production (https://example.com)" });
     if (!env.AUTH_SECRET)
       ctx.addIssue({ code: "custom", path: ["AUTH_SECRET"], message: "is required in production (openssl rand -hex 32)" });
+    if (!env.BACKUP_ENCRYPTION_KEY)
+      ctx.addIssue({ code: "custom", path: ["BACKUP_ENCRYPTION_KEY"], message: "is required in production (openssl rand -hex 32)" });
   })
   .transform((env) => ({
     ...env,

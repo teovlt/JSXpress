@@ -16,7 +16,8 @@
     "home": "Accueil",
     "language": "Langue",
     "openMenu": "Ouvrir le menu",
-    "toggleTheme": "Changer de thème"
+    "toggleTheme": "Changer de thème",
+    "contact": "Contact"
   },
   "footer": {
     "rights": "Votre entreprise. Tous droits réservés."
@@ -57,6 +58,28 @@
       "newPassword": "Nouveau mot de passe",
       "submit": "Changer le mot de passe",
       "passwordChanged": "Mot de passe changé."
+    },
+    "nav": {
+      "users": "Comptes",
+      "backups": "Sauvegardes"
+    },
+    "backups": {
+      "title": "Sauvegardes",
+      "statusTitle": "Fonctionnement",
+      "statusDescription": "Chaque sauvegarde contient toute la base, chiffrée : seule la clé BACKUP_ENCRYPTION_KEY permet de la lire.",
+      "disabled": "Sauvegardes désactivées : BACKUP_ENCRYPTION_KEY n'est pas définie sur le serveur.",
+      "scheduled": "Sauvegarde automatique planifiée ({{schedule}}).",
+      "manualOnly": "Pas de sauvegarde automatique (BACKUP_CRON=off) : uniquement à la main.",
+      "emailed": "Une copie de chaque sauvegarde est envoyée par email.",
+      "notEmailed": "Les sauvegardes restent sur le serveur : définissez BACKUP_EMAIL et RESEND_API_KEY pour en recevoir une copie par email.",
+      "now": "Sauvegarder maintenant",
+      "running": "Sauvegarde en cours…",
+      "done": "Sauvegarde terminée.",
+      "failed": "La sauvegarde a échoué.",
+      "listTitle": "Fichiers",
+      "listDescription": "Les plus anciennes sont supprimées au-delà de BACKUP_RETENTION.",
+      "empty": "Aucune sauvegarde pour le moment.",
+      "download": "Télécharger"
     }
   },
   "authErrors": {
@@ -68,5 +91,20 @@
     "INVALID_EMAIL": "Email invalide.",
     "YOU_CANNOT_REMOVE_YOURSELF": "Vous ne pouvez pas supprimer votre propre compte.",
     "TOO_MANY_REQUESTS": "Trop de tentatives, réessayez dans un instant."
+  },
+  "contact": {
+    "title": "Contact",
+    "description": "Une question, un projet ? Écrivez-nous, nous répondons par email.",
+    "name": "Nom",
+    "email": "Email",
+    "message": "Message",
+    "submit": "Envoyer",
+    "sending": "Envoi…",
+    "sent": "Merci, votre message est bien parti. Nous vous répondons rapidement.",
+    "errors": {
+      "invalid": "Vérifiez les champs en rouge : le message doit faire au moins 10 caractères.",
+      "tooMany": "Trop de messages envoyés, réessayez dans une heure.",
+      "failed": "Le message n'a pas pu partir. Réessayez plus tard."
+    }
   }
 }

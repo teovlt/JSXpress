@@ -25,3 +25,6 @@ dist-ssr
 
 # Secrets
 .env
+
+# Local backups (BACKUP_DIR in development)
+backups/

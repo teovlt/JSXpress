@@ -18,6 +18,9 @@ services:
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/jsxpress}
       # Traefik (Dokploy) sits in front of the app
       TRUST_PROXY: ${TRUST_PROXY:-1}
+    volumes:
+      # Encrypted backups (BACKUP_DIR). Same disk as the database: set BACKUP_EMAIL for a copy elsewhere
+      - backups:/backups
     depends_on:
       mongo:
         condition: service_healthy
@@ -39,5 +42,6 @@ services:
       retries: 5
 
 volumes:
-  # The database survives redeploys and image updates. `docker compose down -v` deletes it.
+  # Both survive redeploys and image updates. `docker compose down -v` deletes them.
   mongo-data:
+  backups:

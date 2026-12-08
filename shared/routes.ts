@@ -7,11 +7,13 @@
  */
 export const paths = {
   home: "/",
+  contact: "/contact",
   login: "/login",
   admin: "/admin",
+  adminBackups: "/admin/backups",
 } as const;
 
-export const pagePatterns: readonly string[] = [paths.home, paths.login, `${paths.admin}/*`];
+export const pagePatterns: readonly string[] = [paths.home, paths.contact, paths.login, `${paths.admin}/*`];
 
 /** Pages kept out of search engines (the server sends `X-Robots-Tag: noindex`). */
 export const privatePatterns: readonly string[] = [paths.login, `${paths.admin}/*`];

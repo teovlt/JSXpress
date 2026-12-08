@@ -1,3 +1,4 @@
+import { paths } from "@shared/routes";
 import { Menu } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,7 +9,10 @@ import { LanguageChanger } from "./language-changer";
 import { ThemeChanger } from "./theme-changer";
 
 /** Add a page here and it shows in both the desktop and the mobile menu. */
-const links = [{ to: "/", labelKey: "navbar.home" }];
+const links = [
+  { to: paths.home, labelKey: "navbar.home" },
+  { to: paths.contact, labelKey: "navbar.contact" },
+];
 
 export const Navbar = () => {
   const [open, setOpen] = useState(false);

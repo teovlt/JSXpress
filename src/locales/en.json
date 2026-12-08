@@ -16,7 +16,8 @@
     "home": "Home",
     "language": "Language",
     "openMenu": "Open the menu",
-    "toggleTheme": "Toggle theme"
+    "toggleTheme": "Toggle theme",
+    "contact": "Contact"
   },
   "footer": {
     "rights": "Your company. All rights reserved."
@@ -57,6 +58,28 @@
       "newPassword": "New password",
       "submit": "Change password",
       "passwordChanged": "Password changed."
+    },
+    "nav": {
+      "users": "Accounts",
+      "backups": "Backups"
+    },
+    "backups": {
+      "title": "Backups",
+      "statusTitle": "How it works",
+      "statusDescription": "Each backup holds the whole database, encrypted: only BACKUP_ENCRYPTION_KEY can read it.",
+      "disabled": "Backups are disabled: BACKUP_ENCRYPTION_KEY is not set on the server.",
+      "scheduled": "Automatic backup scheduled ({{schedule}}).",
+      "manualOnly": "No automatic backup (BACKUP_CRON=off): manual only.",
+      "emailed": "A copy of each backup is sent by email.",
+      "notEmailed": "Backups stay on the server: set BACKUP_EMAIL and RESEND_API_KEY to receive a copy by email.",
+      "now": "Back up now",
+      "running": "Backing up…",
+      "done": "Backup done.",
+      "failed": "The backup failed.",
+      "listTitle": "Files",
+      "listDescription": "The oldest are deleted beyond BACKUP_RETENTION.",
+      "empty": "No backup yet.",
+      "download": "Download"
     }
   },
   "authErrors": {
@@ -68,5 +91,20 @@
     "INVALID_EMAIL": "Invalid email.",
     "YOU_CANNOT_REMOVE_YOURSELF": "You cannot remove your own account.",
     "TOO_MANY_REQUESTS": "Too many attempts, try again in a moment."
+  },
+  "contact": {
+    "title": "Contact",
+    "description": "A question, a project? Write to us, we answer by email.",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "submit": "Send",
+    "sending": "Sending…",
+    "sent": "Thank you, your message is on its way. We will get back to you soon.",
+    "errors": {
+      "invalid": "Check the fields in red: the message needs at least 10 characters.",
+      "tooMany": "Too many messages sent, try again in an hour.",
+      "failed": "The message could not be sent. Try again later."
+    }
   }
 }

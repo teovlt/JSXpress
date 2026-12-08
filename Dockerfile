@@ -30,7 +30,8 @@ RUN pnpm install --frozen-lockfile --prod --filter server
 FROM node:${NODE_VERSION}-alpine
 ENV NODE_ENV=production \
     PORT=3000 \
-    STATIC_DIR=/app/dist
+    STATIC_DIR=/app/dist \
+    BACKUP_DIR=/backups
 WORKDIR /app/server
 COPY --from=api-deps /app/node_modules /app/node_modules
 COPY --from=api-deps /app/server/node_modules ./node_modules
@@ -39,6 +40,8 @@ COPY server/src ./src
 # Pages list shared with the front-end (server/src/app.ts imports ../../shared)
 COPY shared /app/shared
 COPY --from=web /app/dist /app/dist
+# Owned by the app's user, so the volume mounted here (compose.yaml) is writable
+RUN mkdir -p /backups && chown node:node /backups
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
