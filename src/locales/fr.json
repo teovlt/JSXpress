@@ -20,5 +20,53 @@
   },
   "footer": {
     "rights": "Votre entreprise. Tous droits réservés."
+  },
+  "login": {
+    "title": "Connexion",
+    "description": "Accès réservé à l'administration du site.",
+    "email": "Email",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "backToSite": "Retour au site"
+  },
+  "admin": {
+    "title": "Administration",
+    "viewSite": "Voir le site",
+    "signOut": "Se déconnecter",
+    "users": {
+      "title": "Administrateurs",
+      "listTitle": "Comptes",
+      "listDescription": "Chaque compte a accès à toute l'administration.",
+      "you": "vous",
+      "since": "depuis le {{date}}",
+      "remove": "Supprimer",
+      "confirmRemove": "Supprimer le compte {{email}} ? Cette personne n'aura plus accès à l'administration.",
+      "removed": "Compte supprimé.",
+      "createTitle": "Ajouter un administrateur",
+      "createDescription": "Donnez l'accès à quelqu'un d'autre. Transmettez-lui le mot de passe : il pourra le changer à sa première connexion.",
+      "name": "Nom",
+      "passwordHint_one": "Au moins {{count}} caractère.",
+      "passwordHint_other": "Au moins {{count}} caractères.",
+      "create": "Créer le compte",
+      "created": "Compte créé."
+    },
+    "account": {
+      "title": "Mon mot de passe",
+      "description": "Vos autres sessions ouvertes seront déconnectées.",
+      "currentPassword": "Mot de passe actuel",
+      "newPassword": "Nouveau mot de passe",
+      "submit": "Changer le mot de passe",
+      "passwordChanged": "Mot de passe changé."
+    }
+  },
+  "authErrors": {
+    "UNKNOWN": "Une erreur est survenue, réessayez.",
+    "INVALID_EMAIL_OR_PASSWORD": "Email ou mot de passe incorrect.",
+    "INVALID_PASSWORD": "Mot de passe actuel incorrect.",
+    "PASSWORD_TOO_SHORT": "Mot de passe trop court.",
+    "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "Un compte existe déjà avec cet email.",
+    "INVALID_EMAIL": "Email invalide.",
+    "YOU_CANNOT_REMOVE_YOURSELF": "Vous ne pouvez pas supprimer votre propre compte.",
+    "TOO_MANY_REQUESTS": "Trop de tentatives, réessayez dans un instant."
   }
 }

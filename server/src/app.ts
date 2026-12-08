@@ -1,12 +1,17 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { toNodeHandler } from "better-auth/node";
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
+import { isAppPage, isPrivatePage } from "../../shared/routes.ts";
+import { type Auth, CLIENT_IP_HEADER } from "./auth/auth.ts";
 import { isDatabaseReady } from "./config/db.ts";
 import type { Env } from "./config/env.ts";
 import { apiRouter } from "./routes/index.ts";
 
 interface AppOptions {
+  /** Without it (some tests), /api/auth is not mounted. */
+  auth?: Auth;
   staticDir?: Env["STATIC_DIR"];
   trustProxy?: Env["TRUST_PROXY"];
   /** Injected by tests; defaults to the real Mongoose connection state. */
@@ -14,12 +19,11 @@ interface AppOptions {
 }
 
 /** Builds the Express app without listening, so tests can drive it with supertest. */
-export const createApp = ({ staticDir, trustProxy = 0, isDatabaseReady: dbReady = isDatabaseReady }: AppOptions = {}) => {
+export const createApp = ({ auth, staticDir, trustProxy = 0, isDatabaseReady: dbReady = isDatabaseReady }: AppOptions = {}) => {
   const app = express();
   app.set("trust proxy", trustProxy);
   app.disable("x-powered-by");
   app.use(helmet());
-  app.use(express.json({ limit: "100kb" }));
 
   // Used by the Docker HEALTHCHECK: 503 until MongoDB answers, so a broken database shows as "unhealthy"
   app.get("/healthz", (_req, res) => {
@@ -27,6 +31,18 @@ export const createApp = ({ staticDir, trustProxy = 0, isDatabaseReady: dbReady 
     res.status(ready ? 200 : 503).json({ status: ready ? "ok" : "database unavailable" });
   });
 
+  if (auth) {
+    const authHandler = toNodeHandler(auth);
+    // Better Auth reads the raw request body itself: it goes before express.json()
+    app.all("/api/auth/{*any}", (req, res) => {
+      // Its rate limiter keys on the visitor's IP. Express already resolved it from TRUST_PROXY: hand it over in a
+      // header of our own, overwriting any value the client sent
+      req.headers[CLIENT_IP_HEADER] = req.ip ?? "";
+      return authHandler(req, res);
+    });
+  }
+
+  app.use(express.json({ limit: "100kb" }));
   app.use("/api", apiRouter);
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Not found" });
@@ -40,9 +56,11 @@ export const createApp = ({ staticDir, trustProxy = 0, isDatabaseReady: dbReady 
     // Vite fingerprints everything under /assets, so those files never change
     app.use("/assets", express.static(path.join(staticDir, "assets"), { immutable: true, maxAge: "1y", fallthrough: false }));
     app.use(express.static(staticDir, { index: false }));
-    // Any other GET is a page of the React app: the router decides what to show
-    app.get("/{*path}", (_req, res) => {
-      res.sendFile(indexHtml);
+    // Every other GET gets the React app, which shows the page or its "not found" screen. The status tells search
+    // engines which: 200 for a page listed in shared/routes.ts, 404 otherwise.
+    app.get("/{*path}", (req, res) => {
+      if (isPrivatePage(req.path)) res.setHeader("X-Robots-Tag", "noindex, nofollow");
+      res.status(isAppPage(req.path) ? 200 : 404).sendFile(indexHtml);
     });
   }
 

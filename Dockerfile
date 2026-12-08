@@ -36,6 +36,8 @@ COPY --from=api-deps /app/node_modules /app/node_modules
 COPY --from=api-deps /app/server/node_modules ./node_modules
 COPY server/package.json ./
 COPY server/src ./src
+# Pages list shared with the front-end (server/src/app.ts imports ../../shared)
+COPY shared /app/shared
 COPY --from=web /app/dist /app/dist
 USER node
 EXPOSE 3000

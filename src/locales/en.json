@@ -20,5 +20,53 @@
   },
   "footer": {
     "rights": "Your company. All rights reserved."
+  },
+  "login": {
+    "title": "Sign in",
+    "description": "Restricted to the site's administrators.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "backToSite": "Back to the site"
+  },
+  "admin": {
+    "title": "Administration",
+    "viewSite": "View site",
+    "signOut": "Sign out",
+    "users": {
+      "title": "Administrators",
+      "listTitle": "Accounts",
+      "listDescription": "Every account can access the whole back office.",
+      "you": "you",
+      "since": "since {{date}}",
+      "remove": "Remove",
+      "confirmRemove": "Remove the account {{email}}? This person will lose access to the back office.",
+      "removed": "Account removed.",
+      "createTitle": "Add an administrator",
+      "createDescription": "Give someone else access. Send them the password: they can change it the first time they sign in.",
+      "name": "Name",
+      "passwordHint_one": "At least {{count}} character.",
+      "passwordHint_other": "At least {{count}} characters.",
+      "create": "Create the account",
+      "created": "Account created."
+    },
+    "account": {
+      "title": "My password",
+      "description": "Your other open sessions will be signed out.",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "submit": "Change password",
+      "passwordChanged": "Password changed."
+    }
+  },
+  "authErrors": {
+    "UNKNOWN": "Something went wrong, try again.",
+    "INVALID_EMAIL_OR_PASSWORD": "Wrong email or password.",
+    "INVALID_PASSWORD": "Wrong current password.",
+    "PASSWORD_TOO_SHORT": "Password too short.",
+    "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "An account already uses this email.",
+    "INVALID_EMAIL": "Invalid email.",
+    "YOU_CANNOT_REMOVE_YOURSELF": "You cannot remove your own account.",
+    "TOO_MANY_REQUESTS": "Too many attempts, try again in a moment."
   }
 }

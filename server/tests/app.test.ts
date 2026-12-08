@@ -36,10 +36,24 @@ describe("built site", () => {
     writeFileSync(path.join(staticDir, "assets", "index-abc123.js"), "console.log(1)");
   });
 
-  it("serves index.html for any page, so the React router can take over", async () => {
-    const res = await request(createApp({ staticDir })).get("/some/page");
+  it("serves the React app with 200 on a known page", async () => {
+    const res = await request(createApp({ staticDir })).get("/");
     expect(res.status).toBe(200);
     expect(res.text).toContain("<title>app</title>");
+  });
+
+  it("serves the React app with a real 404 on an unknown page, so it is never indexed", async () => {
+    const res = await request(createApp({ staticDir })).get("/some/made-up/page");
+    expect(res.status).toBe(404);
+    expect(res.text).toContain("<title>app</title>");
+  });
+
+  it("keeps the back office out of search engines", async () => {
+    const admin = await request(createApp({ staticDir })).get("/admin/users");
+    expect(admin.status).toBe(200);
+    expect(admin.headers["x-robots-tag"]).toBe("noindex, nofollow");
+    const home = await request(createApp({ staticDir })).get("/");
+    expect(home.headers["x-robots-tag"]).toBeUndefined();
   });
 
   it("caches fingerprinted assets for a year", async () => {
