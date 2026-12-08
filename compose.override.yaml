@@ -1,0 +1,13 @@
+# Loaded automatically by a plain `docker compose up`, NOT by Dokploy (which names compose.yaml with -f).
+# Opens the ports on localhost only: try the production image on your machine, or put Caddy/nginx in front on a
+# VPS without Dokploy. Change APP_PORT if 3000 is taken.
+
+services:
+  app:
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+
+  mongo:
+    # For `pnpm db` (MongoDB for local development) and tools like MongoDB Compass
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"

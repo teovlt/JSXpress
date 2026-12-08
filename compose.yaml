@@ -1,0 +1,43 @@
+# JSXpress — the whole site in one stack: the app (API + built front-end) and its MongoDB.
+#
+# Dokploy: create a "Docker Compose" app pointing at this file, turn on "Isolated Deployment",
+#          then attach the domain to the "app" service on port 3000 (Domains tab).
+# Anywhere else: `docker compose up -d` also loads compose.override.yaml, which opens the ports on localhost.
+#
+# Settings go in a .env file next to this one (Dokploy's Environment tab writes it): see .env.example.
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside this stack the database is reachable by its service name
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/jsxpress}
+      # Traefik (Dokploy) sits in front of the app
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    # Reached by the reverse proxy only: nothing is published on the host here
+    expose:
+      - "3000"
+
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    # Never published on the host: only the app, on this stack's own network, can reach it
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+
+volumes:
+  # The database survives redeploys and image updates. `docker compose down -v` deletes it.
+  mongo-data:
