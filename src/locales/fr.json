@@ -1,6 +1,7 @@
 {
   "site": {
-    "name": "JSXpress"
+    "name": "JSXpress",
+    "description": "Présentez votre activité en une phrase : ce texte apparaît dans les résultats de recherche."
   },
   "pages": {
     "home": {
@@ -20,7 +21,9 @@
     "contact": "Contact"
   },
   "footer": {
-    "rights": "Votre entreprise. Tous droits réservés."
+    "rights": "Votre entreprise. Tous droits réservés.",
+    "legal": "Informations légales",
+    "madeBy": "Site réalisé par"
   },
   "login": {
     "title": "Connexion",
@@ -28,7 +31,8 @@
     "email": "Email",
     "password": "Mot de passe",
     "submit": "Se connecter",
-    "backToSite": "Retour au site"
+    "backToSite": "Retour au site",
+    "forgotPassword": "Mot de passe oublié ?"
   },
   "admin": {
     "title": "Administration",
@@ -37,7 +41,7 @@
     "users": {
       "title": "Administrateurs",
       "listTitle": "Comptes",
-      "listDescription": "Chaque compte a accès à toute l'administration.",
+      "listDescription": "Un administrateur gère les comptes administrateurs ; un développeur a aussi accès aux informations légales et aux sauvegardes.",
       "you": "vous",
       "since": "depuis le {{date}}",
       "remove": "Supprimer",
@@ -49,7 +53,8 @@
       "passwordHint_one": "Au moins {{count}} caractère.",
       "passwordHint_other": "Au moins {{count}} caractères.",
       "create": "Créer le compte",
-      "created": "Compte créé."
+      "created": "Compte créé.",
+      "role": "Rôle"
     },
     "account": {
       "title": "Mon mot de passe",
@@ -61,7 +66,8 @@
     },
     "nav": {
       "users": "Comptes",
-      "backups": "Sauvegardes"
+      "backups": "Sauvegardes",
+      "legal": "Infos légales"
     },
     "backups": {
       "title": "Sauvegardes",
@@ -80,6 +86,32 @@
       "listDescription": "Les plus anciennes sont supprimées au-delà de BACKUP_RETENTION.",
       "empty": "Aucune sauvegarde pour le moment.",
       "download": "Télécharger"
+    },
+    "legal": {
+      "title": "Informations légales",
+      "description": "Elles s'affichent sur les pages",
+      "publisherDescription": "L'entreprise ou la personne qui publie le site.",
+      "hostDescription": "Le prestataire qui héberge le serveur du site.",
+      "save": "Enregistrer",
+      "saved": "Informations enregistrées.",
+      "failed": "L'enregistrement a échoué.",
+      "placeholders": {
+        "publisherName": "Gîte du Manoir SARL",
+        "publisherStatus": "SARL au capital de 10 000 €",
+        "publisherAddress": "1 rue de la Paix, 75002 Paris",
+        "publisherRegistration": "RCS Paris 123 456 789",
+        "publisherVat": "FR12 123456789",
+        "publisherEmail": "contact@example.com",
+        "publisherPhone": "01 23 45 67 89",
+        "publicationDirector": "Jeanne Dupont",
+        "hostName": "OVH SAS",
+        "hostAddress": "2 rue Kellermann, 59100 Roubaix, France",
+        "hostContact": "1007 · ovhcloud.com"
+      }
+    },
+    "roles": {
+      "admin": "Administrateur",
+      "dev": "Développeur"
     }
   },
   "authErrors": {
@@ -90,7 +122,10 @@
     "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "Un compte existe déjà avec cet email.",
     "INVALID_EMAIL": "Email invalide.",
     "YOU_CANNOT_REMOVE_YOURSELF": "Vous ne pouvez pas supprimer votre propre compte.",
-    "TOO_MANY_REQUESTS": "Trop de tentatives, réessayez dans un instant."
+    "TOO_MANY_REQUESTS": "Trop de tentatives, réessayez dans un instant.",
+    "INVALID_TOKEN": "Ce lien n'est plus valide : demandez-en un nouveau.",
+    "RESET_PASSWORD_DISABLED": "La réinitialisation par email n'est pas activée sur ce site.",
+    "ROLE_NOT_ALLOWED": "Seul un développeur peut créer ou supprimer un compte développeur."
   },
   "contact": {
     "title": "Contact",
@@ -105,6 +140,67 @@
       "invalid": "Vérifiez les champs en rouge : le message doit faire au moins 10 caractères.",
       "tooMany": "Trop de messages envoyés, réessayez dans une heure.",
       "failed": "Le message n'a pas pu partir. Réessayez plus tard."
+    },
+    "privacy": "Vos données servent uniquement à vous répondre. <privacyLink>En savoir plus</privacyLink>."
+  },
+  "forgotPassword": {
+    "title": "Mot de passe oublié",
+    "description": "Recevez par email un lien pour choisir un nouveau mot de passe.",
+    "submit": "Envoyer le lien",
+    "sent": "Si un compte existe avec cet email, un lien vient d'y être envoyé. Il fonctionne pendant une heure.",
+    "backToLogin": "Retour à la connexion"
+  },
+  "resetPassword": {
+    "title": "Nouveau mot de passe",
+    "description": "Choisissez le mot de passe de votre compte d'administration.",
+    "confirm": "Confirmer le mot de passe",
+    "submit": "Enregistrer",
+    "mismatch": "Les deux mots de passe sont différents.",
+    "invalidLink": "Ce lien n'est plus valide : il a expiré ou a déjà servi.",
+    "askAgain": "Demander un nouveau lien",
+    "done": "Mot de passe changé. Vous pouvez vous connecter."
+  },
+  "legal": {
+    "missing": "à compléter",
+    "loadFailed": "Impossible de charger les informations légales. Réessayez plus tard.",
+    "fields": {
+      "publisherName": "Raison sociale ou nom",
+      "publisherStatus": "Forme juridique et capital",
+      "publisherAddress": "Adresse du siège",
+      "publisherRegistration": "SIRET / RCS",
+      "publisherVat": "N° de TVA intracommunautaire",
+      "publisherEmail": "Email",
+      "publisherPhone": "Téléphone",
+      "publicationDirector": "Directeur de la publication",
+      "hostName": "Hébergeur",
+      "hostAddress": "Adresse de l'hébergeur",
+      "hostContact": "Contact de l'hébergeur"
+    },
+    "notice": {
+      "title": "Mentions légales",
+      "description": "Éditeur, hébergeur et conditions d'utilisation du site.",
+      "publisher": "Éditeur du site",
+      "host": "Hébergement",
+      "ipTitle": "Propriété intellectuelle",
+      "ipText": "Les textes, images, logos et le code de ce site sont protégés par le droit d'auteur. Toute reproduction sans l'autorisation écrite de l'éditeur est interdite.",
+      "dataTitle": "Données personnelles",
+      "dataText": "Les données envoyées par le formulaire de contact servent uniquement à vous répondre. Voir la <privacyLink>politique de confidentialité</privacyLink>.",
+      "madeByTitle": "Conception et réalisation"
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "description": "Les données que ce site collecte, pourquoi, et vos droits.",
+      "controllerTitle": "Responsable du traitement",
+      "controllerText": "Les données personnelles collectées sur ce site sont traitées par",
+      "contactTitle": "Formulaire de contact",
+      "contactText": "Le formulaire collecte votre nom, votre email et votre message, dans le seul but de vous répondre (base légale : l'intérêt légitime à répondre à votre demande). Le message est transmis par email et n'est pas enregistré sur le site. Il est conservé dans notre messagerie le temps de l'échange, au plus 3 ans après le dernier contact.",
+      "processorsTitle": "Hébergement et sous-traitants",
+      "processorsText": "Le site est hébergé par {{host}}. Les emails sont envoyés par Resend (Resend, Inc., États-Unis) ; ce transfert hors de l'Union européenne est encadré par les clauses contractuelles types de la Commission européenne. Aucune donnée n'est vendue ni cédée.",
+      "cookiesTitle": "Cookies",
+      "cookiesText": "Ce site n'utilise ni cookie publicitaire ni outil de mesure d'audience. Il enregistre seulement dans votre navigateur la langue et le thème que vous choisissez. L'espace d'administration utilise un cookie de session, indispensable à la connexion.",
+      "rightsTitle": "Vos droits",
+      "rightsText": "Vous pouvez accéder à vos données, les faire rectifier ou effacer, vous opposer à leur traitement ou en demander la limitation en écrivant à",
+      "cnil": "Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la <cnilLink>CNIL</cnilLink>."
     }
   }
 }

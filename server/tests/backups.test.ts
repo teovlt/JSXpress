@@ -3,12 +3,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { ObjectId } from "mongodb";
 import request from "supertest";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.ts";
 import { createAuth } from "../src/auth/auth.ts";
 import { seedFirstAdmin } from "../src/auth/seed.ts";
-import { createEncryptedBackup, decryptArchive, encryptArchive, restoreArchive } from "../src/backups/archive.ts";
-import { backupFileName, createBackupService, isBackupFileName } from "../src/backups/service.ts";
+import { createEncryptedBackup, decryptArchive, encryptArchive, readArchive, restoreArchive } from "../src/backups/archive.ts";
+import { backupFileName, createBackupService, isBackupFileName, scheduleBackups } from "../src/backups/service.ts";
 import { useTestDatabase } from "./helpers/database.ts";
 import { createFakeMailer } from "./helpers/fake-mailer.ts";
 
@@ -37,6 +37,10 @@ describe("encryption", () => {
     expect(() => decryptArchive(encrypted, KEY)).toThrow(/corrupted/);
   });
 
+  it("refuses a key that is not 64 hexadecimal characters", () => {
+    expect(() => encryptArchive(Buffer.from("x"), "abc")).toThrow(/64 hexadecimal/);
+  });
+
   it("refuses a file that is not a backup", () => {
     expect(() => decryptArchive(Buffer.from("hello"), KEY)).toThrow(/not a JSXpress backup/);
   });
@@ -62,6 +66,20 @@ describe("export and restore", () => {
     const page = await database.db.collection("pages").findOne({ _id: id });
     expect(page?.createdAt).toEqual(createdAt);
     expect(page?._id).toBeInstanceOf(ObjectId);
+  });
+
+  it("leaves out views and system collections, whose documents live elsewhere", async () => {
+    await seed();
+    await database.db.createCollection("titles", { viewOn: "pages", pipeline: [{ $project: { title: 1 } }] });
+    const { encrypted, documentCount } = await createEncryptedBackup(database.db, KEY);
+    expect(documentCount).toBe(3);
+    expect([...readArchive(encrypted, KEY).keys()].sort()).toEqual(["messages", "pages"]);
+  });
+
+  it("backs up and restores an empty database", async () => {
+    const { encrypted, documentCount } = await createEncryptedBackup(database.db, KEY);
+    expect(documentCount).toBe(0);
+    expect(await restoreArchive(database.db, encrypted, KEY)).toEqual({});
   });
 
   it("refuses to restore over existing documents", async () => {
@@ -104,6 +122,7 @@ describe("backup service", () => {
     expect(name).toBe("gite-du-manoir-2026-12-08T03-00-00Z.jxbk");
     expect(isBackupFileName(name)).toBe(true);
     expect(isBackupFileName("../../etc/passwd")).toBe(false);
+    expect(backupFileName("日本", new Date("2026-12-08T03:00:00Z"))).toBe("site-2026-12-08T03-00-00Z.jxbk");
   });
 
   it("writes an encrypted file that the key opens", async () => {
@@ -155,18 +174,74 @@ describe("backup service", () => {
   it("refuses to run without a key", async () => {
     await expect(service({ encryptionKey: undefined }).run("manual")).rejects.toThrow(/BACKUP_ENCRYPTION_KEY/);
   });
+
+  it("keeps a backup too large to email on the server only", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { mailer, sent } = createFakeMailer();
+    const backup = await service({ mailer, emailTo: "owner@example.com", maxEmailedBytes: 10 }).run("manual");
+    expect(backup.emailed).toBe(false);
+    expect(sent).toHaveLength(0);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("too large to email"));
+  });
+
+  it("lists nothing before the folder exists", async () => {
+    expect(await service({ dir: path.join(dir, "not-yet") }).list()).toEqual([]);
+  });
+});
+
+describe("backup schedule", () => {
+  it("does not run without a key or with BACKUP_CRON=off", () => {
+    expect(
+      scheduleBackups(
+        createBackupService({ db: database.db, dir: tmpdir(), retention: 1, siteName: "x", mailer: createFakeMailer().mailer }),
+        "0 3 * * *",
+        "UTC",
+      ),
+    ).toBeNull();
+    const enabled = createBackupService({
+      db: database.db,
+      encryptionKey: KEY,
+      dir: tmpdir(),
+      retention: 1,
+      siteName: "x",
+      mailer: createFakeMailer().mailer,
+    });
+    expect(scheduleBackups(enabled, "off", "UTC")).toBeNull();
+  });
+
+  it("makes a backup on schedule, and logs a failure instead of crashing", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "jsxpress-cron-"));
+    const backups = createBackupService({
+      db: database.db,
+      encryptionKey: KEY,
+      dir,
+      retention: 3,
+      siteName: "x",
+      mailer: createFakeMailer().mailer,
+    });
+    const job = scheduleBackups(backups, "0 3 * * *", "Europe/Paris");
+    expect(job?.nextRun()?.getUTCHours()).toBe(2);
+    await job?.trigger();
+    expect(await backups.list()).toHaveLength(1);
+
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(backups, "run").mockRejectedValue(new Error("disk full"));
+    await job?.trigger();
+    expect(error).toHaveBeenCalledWith("Scheduled backup failed:", expect.any(Error));
+    job?.stop();
+  });
 });
 
 describe("/api/admin/backups", () => {
   const SITE_URL = "http://localhost:5173";
   const admin = { email: "admin@example.com", password: "a-long-enough-password" };
 
-  const setup = async () => {
+  const setup = async ({ disabled = false } = {}) => {
     const dir = mkdtempSync(path.join(tmpdir(), "jsxpress-backups-"));
     const auth = createAuth(database.db, { secret: "x".repeat(32), baseURL: SITE_URL });
     const backups = createBackupService({
       db: database.db,
-      encryptionKey: KEY,
+      encryptionKey: disabled ? undefined : KEY,
       dir,
       retention: 3,
       siteName: "Acme",
@@ -184,7 +259,13 @@ describe("/api/admin/backups", () => {
     expect((await request(app).post("/api/admin/backups")).status).toBe(401);
   });
 
-  it("lets an admin make, list and download a backup", async () => {
+  it("says when backups are disabled", async () => {
+    const { app, cookie } = await setup({ disabled: true });
+    const res = await request(app).post("/api/admin/backups").set("Cookie", cookie);
+    expect(res.status).toBe(409);
+  });
+
+  it("lets a dev make, list and download a backup", async () => {
     const { app, cookie } = await setup();
     const made = await request(app).post("/api/admin/backups").set("Cookie", cookie).set("Origin", SITE_URL);
     expect(made.status).toBe(201);

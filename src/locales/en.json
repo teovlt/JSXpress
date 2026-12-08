@@ -1,6 +1,7 @@
 {
   "site": {
-    "name": "JSXpress"
+    "name": "JSXpress",
+    "description": "Describe your business in one sentence: this text shows in search results."
   },
   "pages": {
     "home": {
@@ -20,7 +21,9 @@
     "contact": "Contact"
   },
   "footer": {
-    "rights": "Your company. All rights reserved."
+    "rights": "Your company. All rights reserved.",
+    "legal": "Legal information",
+    "madeBy": "Website by"
   },
   "login": {
     "title": "Sign in",
@@ -28,7 +31,8 @@
     "email": "Email",
     "password": "Password",
     "submit": "Sign in",
-    "backToSite": "Back to the site"
+    "backToSite": "Back to the site",
+    "forgotPassword": "Forgot your password?"
   },
   "admin": {
     "title": "Administration",
@@ -37,7 +41,7 @@
     "users": {
       "title": "Administrators",
       "listTitle": "Accounts",
-      "listDescription": "Every account can access the whole back office.",
+      "listDescription": "An administrator manages administrator accounts; a developer also reaches the legal information and the backups.",
       "you": "you",
       "since": "since {{date}}",
       "remove": "Remove",
@@ -49,7 +53,8 @@
       "passwordHint_one": "At least {{count}} character.",
       "passwordHint_other": "At least {{count}} characters.",
       "create": "Create the account",
-      "created": "Account created."
+      "created": "Account created.",
+      "role": "Role"
     },
     "account": {
       "title": "My password",
@@ -61,7 +66,8 @@
     },
     "nav": {
       "users": "Accounts",
-      "backups": "Backups"
+      "backups": "Backups",
+      "legal": "Legal"
     },
     "backups": {
       "title": "Backups",
@@ -80,6 +86,32 @@
       "listDescription": "The oldest are deleted beyond BACKUP_RETENTION.",
       "empty": "No backup yet.",
       "download": "Download"
+    },
+    "legal": {
+      "title": "Legal information",
+      "description": "Shown on the pages",
+      "publisherDescription": "The company or person who publishes the site.",
+      "hostDescription": "The provider that hosts the site's server.",
+      "save": "Save",
+      "saved": "Information saved.",
+      "failed": "Saving failed.",
+      "placeholders": {
+        "publisherName": "Gîte du Manoir SARL",
+        "publisherStatus": "SARL with a share capital of €10,000",
+        "publisherAddress": "1 rue de la Paix, 75002 Paris",
+        "publisherRegistration": "RCS Paris 123 456 789",
+        "publisherVat": "FR12 123456789",
+        "publisherEmail": "contact@example.com",
+        "publisherPhone": "+33 1 23 45 67 89",
+        "publicationDirector": "Jeanne Dupont",
+        "hostName": "OVH SAS",
+        "hostAddress": "2 rue Kellermann, 59100 Roubaix, France",
+        "hostContact": "+33 9 72 10 10 07 · ovhcloud.com"
+      }
+    },
+    "roles": {
+      "admin": "Administrator",
+      "dev": "Developer"
     }
   },
   "authErrors": {
@@ -90,7 +122,10 @@
     "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "An account already uses this email.",
     "INVALID_EMAIL": "Invalid email.",
     "YOU_CANNOT_REMOVE_YOURSELF": "You cannot remove your own account.",
-    "TOO_MANY_REQUESTS": "Too many attempts, try again in a moment."
+    "TOO_MANY_REQUESTS": "Too many attempts, try again in a moment.",
+    "INVALID_TOKEN": "This link no longer works: ask for a new one.",
+    "RESET_PASSWORD_DISABLED": "Password reset by email is not enabled on this site.",
+    "ROLE_NOT_ALLOWED": "Only a developer can create or remove a developer account."
   },
   "contact": {
     "title": "Contact",
@@ -105,6 +140,67 @@
       "invalid": "Check the fields in red: the message needs at least 10 characters.",
       "tooMany": "Too many messages sent, try again in an hour.",
       "failed": "The message could not be sent. Try again later."
+    },
+    "privacy": "Your data is only used to answer you. <privacyLink>Learn more</privacyLink>."
+  },
+  "forgotPassword": {
+    "title": "Forgot your password",
+    "description": "Get a link by email to choose a new password.",
+    "submit": "Send the link",
+    "sent": "If an account exists with this email, a link was just sent to it. It works for one hour.",
+    "backToLogin": "Back to sign-in"
+  },
+  "resetPassword": {
+    "title": "New password",
+    "description": "Choose the password of your back-office account.",
+    "confirm": "Confirm the password",
+    "submit": "Save",
+    "mismatch": "The two passwords are different.",
+    "invalidLink": "This link no longer works: it expired or was already used.",
+    "askAgain": "Ask for a new link",
+    "done": "Password changed. You can sign in."
+  },
+  "legal": {
+    "missing": "to be completed",
+    "loadFailed": "The legal information could not be loaded. Try again later.",
+    "fields": {
+      "publisherName": "Company or name",
+      "publisherStatus": "Legal form and capital",
+      "publisherAddress": "Registered address",
+      "publisherRegistration": "SIRET / RCS",
+      "publisherVat": "EU VAT number",
+      "publisherEmail": "Email",
+      "publisherPhone": "Phone",
+      "publicationDirector": "Publication director",
+      "hostName": "Host",
+      "hostAddress": "Host address",
+      "hostContact": "Host contact"
+    },
+    "notice": {
+      "title": "Legal notice",
+      "description": "Publisher, host and terms of use of the site.",
+      "publisher": "Publisher",
+      "host": "Hosting",
+      "ipTitle": "Intellectual property",
+      "ipText": "The texts, images, logos and code of this site are protected by copyright. Any reproduction without the publisher's written permission is forbidden.",
+      "dataTitle": "Personal data",
+      "dataText": "The data sent through the contact form is only used to answer you. See the <privacyLink>privacy policy</privacyLink>.",
+      "madeByTitle": "Design and development"
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "The data this site collects, why, and your rights.",
+      "controllerTitle": "Data controller",
+      "controllerText": "The personal data collected on this site is processed by",
+      "contactTitle": "Contact form",
+      "contactText": "The form collects your name, email and message, only to answer you (legal basis: the legitimate interest in answering your request). The message is sent by email and is not stored on the site. It is kept in our mailbox for the time of the exchange, at most 3 years after the last contact.",
+      "processorsTitle": "Hosting and processors",
+      "processorsText": "The site is hosted by {{host}}. Emails are sent by Resend (Resend, Inc., United States); this transfer outside the European Union is covered by the European Commission's standard contractual clauses. No data is sold or shared.",
+      "cookiesTitle": "Cookies",
+      "cookiesText": "This site uses no advertising cookie and no audience measurement. It only stores, in your browser, the language and theme you choose. The back office uses a session cookie, needed to sign in.",
+      "rightsTitle": "Your rights",
+      "rightsText": "You can access your data, have it corrected or erased, object to its processing or ask for it to be restricted by writing to",
+      "cnil": "If you believe your rights are not respected, you can file a complaint with the <cnilLink>CNIL</cnilLink>."
     }
   }
 }

@@ -1,19 +1,21 @@
 import { fromNodeHeaders } from "better-auth/node";
 import { type RequestHandler, Router } from "express";
+import type { Role } from "../../../shared/roles.ts";
 import type { Auth } from "../auth/auth.ts";
 import type { BackupService } from "../backups/service.ts";
+import { type LegalStore, legalInfoSchema } from "../legal/store.ts";
 
-/** Lets the request through only with an admin session (every account is an admin, but the role is checked). */
-export const requireAdmin =
-  (auth: Auth): RequestHandler =>
+/** Lets the request through only with a session whose role is one of `allowed`. */
+export const requireRole =
+  (auth: Auth, allowed: readonly Role[]): RequestHandler =>
   async (req, res, next) => {
     const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
     if (!session) {
       res.status(401).json({ error: "Sign in first" });
       return;
     }
-    if (session.user.role !== "admin") {
-      res.status(403).json({ error: "Admins only" });
+    if (!allowed.includes(session.user.role as Role)) {
+      res.status(403).json({ error: `Only for: ${allowed.join(", ")}` });
       return;
     }
     res.locals.session = session;
@@ -22,15 +24,36 @@ export const requireAdmin =
 
 interface AdminRouterOptions {
   auth: Auth;
-  backups: BackupService;
-  backupSchedule: string | null;
+  /** Each feature is optional so tests can mount only what they exercise; index.ts passes all of them. */
+  backups?: BackupService;
+  backupSchedule?: string | null;
+  legal?: LegalStore;
 }
 
-/** /api/admin: the back office's own API (accounts go through Better Auth's /api/auth/admin). */
-export const adminRouter = ({ auth, backups, backupSchedule }: AdminRouterOptions) => {
+/**
+ * /api/admin: the back office's own API (accounts go through Better Auth's /api/auth/admin). Backups and the legal
+ * information are the developer's business: dev accounts only.
+ */
+export const adminRouter = ({ auth, backups, backupSchedule = null, legal }: AdminRouterOptions) => {
   const router = Router();
-  router.use(requireAdmin(auth));
+  router.use(requireRole(auth, ["dev"]));
+  if (backups) mountBackups(router, backups, backupSchedule);
+  if (legal) mountLegal(router, legal);
+  return router;
+};
 
+const mountLegal = (router: Router, legal: LegalStore) => {
+  router.put("/legal", async (req, res) => {
+    const parsed = legalInfoSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid legal information", fields: parsed.error.issues.map((issue) => issue.path.join(".")) });
+      return;
+    }
+    res.json(await legal.save(parsed.data));
+  });
+};
+
+const mountBackups = (router: Router, backups: BackupService, backupSchedule: string | null) => {
   router.get("/backups", async (_req, res) => {
     res.json({
       enabled: backups.enabled,
@@ -56,6 +79,4 @@ export const adminRouter = ({ auth, backups, backupSchedule }: AdminRouterOption
     }
     res.attachment(req.params.name).type("application/octet-stream").send(content);
   });
-
-  return router;
 };

@@ -8,10 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
+import { usePageMeta } from "@/lib/page-meta";
 
 /** Sign-in to the back office. There is no sign-up: accounts are created by an admin, from /admin. */
 export const Login = () => {
   const { t } = useTranslation();
+  usePageMeta(t("login.title"));
   const navigate = useNavigate();
   const location = useLocation();
   const { data: session, isPending } = authClient.useSession();
@@ -61,9 +63,14 @@ export const Login = () => {
             <Button type="submit" disabled={submitting}>
               {t("login.submit")}
             </Button>
-            <Link to={paths.home} className="text-sm text-muted-foreground underline">
-              {t("login.backToSite")}
-            </Link>
+            <div className="flex flex-wrap justify-between gap-2 text-sm text-muted-foreground">
+              <Link to={paths.forgotPassword} className="underline">
+                {t("login.forgotPassword")}
+              </Link>
+              <Link to={paths.home} className="underline">
+                {t("login.backToSite")}
+              </Link>
+            </div>
           </form>
         </CardContent>
       </Card>

@@ -9,12 +9,16 @@ import type { BackupService } from "./backups/service.ts";
 import { isDatabaseReady } from "./config/db.ts";
 import type { Env } from "./config/env.ts";
 import type { Mailer } from "./email/mailer.ts";
+import type { LegalStore } from "./legal/store.ts";
 import { adminRouter } from "./routes/admin.ts";
 import { contactRouter } from "./routes/contact.ts";
+import { legalRouter } from "./routes/legal.ts";
+import { seoRouter } from "./routes/seo.ts";
 
 /**
  * Each service is optional so tests can build only what they exercise; index.ts always passes all of them.
- * Without auth, /api/auth and /api/admin are not mounted; without a mailer, /api/contact is not.
+ * Without auth, /api/auth and /api/admin are not mounted; without a mailer, /api/contact is not; without legal,
+ * /api/legal is not; without siteUrl, /robots.txt and /sitemap.xml are not.
  */
 interface AppOptions {
   auth?: Auth;
@@ -24,6 +28,9 @@ interface AppOptions {
   backups?: BackupService;
   /** BACKUP_CRON when a schedule is running, null otherwise (shown in the back office). */
   backupSchedule?: string | null;
+  legal?: LegalStore;
+  /** SITE_URL: the domain written in /robots.txt and /sitemap.xml. */
+  siteUrl?: string;
   staticDir?: Env["STATIC_DIR"];
   trustProxy?: Env["TRUST_PROXY"];
   /** Injected by tests; defaults to the real Mongoose connection state. */
@@ -37,6 +44,8 @@ export const createApp = ({
   contact = { siteName: "JSXpress" },
   backups,
   backupSchedule = null,
+  legal,
+  siteUrl,
   staticDir,
   trustProxy = 0,
   isDatabaseReady: dbReady = isDatabaseReady,
@@ -51,6 +60,7 @@ export const createApp = ({
     const ready = dbReady();
     res.status(ready ? 200 : 503).json({ status: ready ? "ok" : "database unavailable" });
   });
+  if (siteUrl) app.use(seoRouter(siteUrl));
 
   if (auth) {
     const authHandler = toNodeHandler(auth);
@@ -58,7 +68,7 @@ export const createApp = ({
     app.all("/api/auth/{*any}", (req, res) => {
       // Its rate limiter keys on the visitor's IP. Express already resolved it from TRUST_PROXY: hand it over in a
       // header of our own, overwriting any value the client sent
-      req.headers[CLIENT_IP_HEADER] = req.ip ?? "";
+      req.headers[CLIENT_IP_HEADER] = req.ip;
       return authHandler(req, res);
     });
   }
@@ -66,7 +76,8 @@ export const createApp = ({
   app.use(express.json({ limit: "100kb" }));
   // One router per feature
   if (mailer) app.use("/api/contact", contactRouter({ mailer, to: contact.to, siteName: contact.siteName }));
-  if (auth && backups) app.use("/api/admin", adminRouter({ auth, backups, backupSchedule }));
+  if (legal) app.use("/api/legal", legalRouter(legal));
+  if (auth) app.use("/api/admin", adminRouter({ auth, backups, backupSchedule, legal }));
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Not found" });
   });

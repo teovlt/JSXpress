@@ -4,8 +4,8 @@ import mongoose from "mongoose";
 export const connectDatabase = async (uri: string) => {
   mongoose.set("strictQuery", true);
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 10_000 });
-  const { db } = mongoose.connection;
-  if (!db) throw new Error("MongoDB connected without a database handle");
+  // The database named in the URI, shared with Mongoose
+  const db = mongoose.connection.getClient().db();
   console.log(`MongoDB connected (${db.databaseName})`);
   return db;
 };

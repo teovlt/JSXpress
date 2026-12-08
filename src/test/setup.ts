@@ -21,7 +21,10 @@ Object.defineProperty(window, "matchMedia", {
   }),
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
   vi.restoreAllMocks();
+  vi.clearAllMocks();
+  localStorage.clear();
+  await i18n.changeLanguage("fr");
 });

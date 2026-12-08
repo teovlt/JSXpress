@@ -53,6 +53,21 @@ describe("Contact page", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("n'a pas pu partir");
   });
 
+  it("says when the server answers something unreadable", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("<html>", { status: 502, headers: { "Content-Type": "application/json" } }),
+    );
+    renderPage(<Contact />);
+    await fillAndSend();
+    expect(await screen.findByRole("alert")).toHaveTextContent("n'a pas pu partir");
+  });
+
+  it("links to the privacy policy and has its own title", () => {
+    renderPage(<Contact />);
+    expect(screen.getByRole("link", { name: "En savoir plus" })).toHaveAttribute("href", "/confidentialite");
+    expect(document.title).toBe("Contact · JSXpress");
+  });
+
   it("hides the honeypot from people and keyboards", () => {
     renderPage(<Contact />);
     const honeypot = document.querySelector<HTMLInputElement>('input[name="website"]');

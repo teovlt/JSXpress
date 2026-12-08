@@ -1,8 +1,8 @@
 import request from "supertest";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.ts";
 import { type Auth, createAuth } from "../src/auth/auth.ts";
-import { seedFirstAdmin } from "../src/auth/seed.ts";
+import { logSeedResult, seedFirstAdmin } from "../src/auth/seed.ts";
 import { useTestDatabase } from "./helpers/database.ts";
 
 const SITE_URL = "http://localhost:5173";
@@ -29,11 +29,28 @@ const signIn = async (email: string, password: string) => {
 };
 
 describe("first admin seed", () => {
-  it("creates the admin when the database has no user", async () => {
+  it("creates the first account, a dev, when the database has no user", async () => {
     expect(await seedFirstAdmin(auth, database.db, admin)).toBe("created");
     const { res } = await signIn(admin.email, admin.password);
     expect(res.status).toBe(200);
-    expect(res.body.user.role).toBe("admin");
+    expect(res.body.user.role).toBe("dev");
+  });
+
+  it("names the first account Dev when ADMIN_NAME is unset", async () => {
+    await seedFirstAdmin(auth, database.db, { email: admin.email, password: admin.password });
+    expect((await database.db.collection("user").findOne())?.name).toBe("Dev");
+  });
+
+  it("says in the logs what the seed did", () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    logSeedResult("created", admin.email);
+    expect(log).toHaveBeenCalledWith(expect.stringContaining(admin.email));
+    logSeedResult("not-configured");
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("ADMIN_EMAIL"));
+    logSeedResult("users-exist");
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it("never runs again once a user exists, even with other credentials", async () => {

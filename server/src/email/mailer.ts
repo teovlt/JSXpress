@@ -51,4 +51,4 @@ export const createMailer = ({ apiKey, from }: MailerOptions): Mailer => {
 const htmlEscapes: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
 /** Escapes text that a visitor typed before it goes into an email's HTML. */
-export const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => htmlEscapes[char] ?? char);
+export const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => htmlEscapes[char] as string);

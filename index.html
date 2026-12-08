@@ -3,7 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Defaults until the app loads, and what link previews (WhatsApp, LinkedIn…) show: they do not run JavaScript.
+         Each page then sets its own title and description (src/lib/page-meta.ts). -->
     <title>JSXpress</title>
+    <meta name="description" content="Présentez votre activité en une phrase : ce texte apparaît dans les résultats de recherche." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="JSXpress" />
+    <meta property="og:title" content="JSXpress" />
+    <meta property="og:description" content="Présentez votre activité en une phrase : ce texte apparaît dans les résultats de recherche." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script src="/theme-init.js"></script>
   </head>
   <body>

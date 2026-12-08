@@ -1,17 +1,21 @@
 import { CONTACT_HONEYPOT, contactLimits } from "@shared/contact";
+import { paths } from "@shared/routes";
 import { type FormEvent, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, api } from "@/lib/api";
+import { usePageMeta } from "@/lib/page-meta";
 
 type Status = { kind: "idle" | "sending" | "sent" } | { kind: "error"; message: string; fields: string[] };
 
 /** A working contact form to start from: the server emails each message through Resend (see the README). */
 export const Contact = () => {
   const { t } = useTranslation();
+  usePageMeta(t("contact.title"), t("contact.description"));
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -92,6 +96,9 @@ export const Contact = () => {
               {status.message}
             </p>
           )}
+          <p className="text-sm text-muted-foreground">
+            <Trans i18nKey="contact.privacy" components={{ privacyLink: <Link to={paths.privacy} className="underline" /> }} />
+          </p>
           <div>
             <Button type="submit" disabled={status.kind === "sending"}>
               {status.kind === "sending" ? t("contact.sending") : t("contact.submit")}

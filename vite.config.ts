@@ -16,6 +16,8 @@ export default defineConfig({
     // In development the API runs on its own port (pnpm dev:api); in production the same server serves both
     proxy: {
       "/api": "http://localhost:3000",
+      "/robots.txt": "http://localhost:3000",
+      "/sitemap.xml": "http://localhost:3000",
     },
   },
   // Front-end tests (pnpm test). The API has its own, in server/
@@ -23,5 +25,13 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["./src/test/setup.ts"],
+    // pnpm test fails below 100 %. Not measured: shadcn's generated components (src/components/ui), the entry point
+    // that only mounts the app (main.tsx) and the test helpers. shared/ is measured by the API's tests.
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/components/ui/**", "src/main.tsx", "src/test/**", "src/**/*.test.{ts,tsx}", "src/vite-env.d.ts"],
+      thresholds: { 100: true },
+    },
   },
 });

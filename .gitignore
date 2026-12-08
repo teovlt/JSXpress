@@ -28,3 +28,6 @@ dist-ssr
 
 # Local backups (BACKUP_DIR in development)
 backups/
+
+# Test coverage reports (pnpm test)
+coverage/

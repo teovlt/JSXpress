@@ -1,6 +1,6 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderPage } from "@/test/render";
 import { Navbar } from "./navbar";
 
@@ -27,5 +27,15 @@ describe("Navbar", () => {
     expect(document.documentElement).toHaveClass("dark");
     await user.click(toggle);
     expect(document.documentElement).toHaveClass("light");
+  });
+
+  it("closes the mobile menu when a page is chosen", async () => {
+    const { router } = renderPage(<Navbar />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Ouvrir le menu" }));
+    const menu = await screen.findByRole("dialog");
+    await user.click(within(menu).getByRole("link", { name: "Contact" }));
+    expect(router.state.location.pathname).toBe("/contact");
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 });

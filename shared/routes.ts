@@ -8,15 +8,29 @@
 export const paths = {
   home: "/",
   contact: "/contact",
+  legalNotice: "/mentions-legales",
+  privacy: "/confidentialite",
   login: "/login",
+  forgotPassword: "/forgot-password",
+  resetPassword: "/reset-password",
   admin: "/admin",
   adminBackups: "/admin/backups",
+  adminLegal: "/admin/legal",
 } as const;
 
-export const pagePatterns: readonly string[] = [paths.home, paths.contact, paths.login, `${paths.admin}/*`];
+export const pagePatterns: readonly string[] = [
+  paths.home,
+  paths.contact,
+  paths.legalNotice,
+  paths.privacy,
+  paths.login,
+  paths.forgotPassword,
+  paths.resetPassword,
+  `${paths.admin}/*`,
+];
 
-/** Pages kept out of search engines (the server sends `X-Robots-Tag: noindex`). */
-export const privatePatterns: readonly string[] = [paths.login, `${paths.admin}/*`];
+/** Pages kept out of search engines (the server sends `X-Robots-Tag: noindex`) and out of the sitemap. */
+export const privatePatterns: readonly string[] = [paths.login, paths.forgotPassword, paths.resetPassword, `${paths.admin}/*`];
 
 const segments = (path: string) => path.split("/").filter(Boolean);
 
@@ -30,3 +44,6 @@ export const matchesPattern = (pattern: string, pathname: string) => {
 
 export const isAppPage = (pathname: string) => pagePatterns.some((pattern) => matchesPattern(pattern, pathname));
 export const isPrivatePage = (pathname: string) => privatePatterns.some((pattern) => matchesPattern(pattern, pathname));
+
+/** The public pages with a fixed URL: the ones listed in /sitemap.xml. */
+export const indexablePaths: readonly string[] = pagePatterns.filter((pattern) => !/[:*]/.test(pattern) && !isPrivatePage(pattern));

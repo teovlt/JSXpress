@@ -16,7 +16,8 @@ const optionalString = z
 const schema = z
   .object({
     NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
-    PORT: z.coerce.number().int().positive().default(3000),
+    /** 0 picks a free port (the tests use it). */
+    PORT: z.coerce.number().int().min(0).default(3000),
     MONGODB_URI: z.string().startsWith("mongodb", "must be a MongoDB connection string").default("mongodb://localhost:27017/jsxpress"),
     /** Folder of the built front-end (Vite's dist). Unset in development, where Vite serves it. */
     STATIC_DIR: optionalString,

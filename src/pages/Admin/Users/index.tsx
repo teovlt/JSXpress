@@ -1,3 +1,4 @@
+import { canManageRole, isDev, isRole, roles } from "@shared/roles";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOutletContext } from "react-router";
@@ -6,13 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authClient, MIN_PASSWORD_LENGTH } from "@/lib/auth-client";
+import { authClient, MIN_PASSWORD_LENGTH, type Session } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 
-type Session = typeof authClient.$Infer.Session;
 type User = Session["user"];
 
-/** The back office's accounts: every account is an admin, created here by another admin. */
+/**
+ * The back office's accounts, created here by another account. A dev sees and manages every account; a client's
+ * admin creates and removes admins only (shared/roles.ts).
+ */
 export const AdminUsers = () => {
   const { t, i18n } = useTranslation();
   const session = useOutletContext<Session>();
@@ -56,10 +59,11 @@ export const AdminUsers = () => {
                     {user.name} {user.id === session.user.id && <span className="text-muted-foreground">({t("admin.users.you")})</span>}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {user.email} · {t("admin.users.since", { date: new Date(user.createdAt).toLocaleDateString(i18n.language) })}
+                    {isRole(user.role) ? t(`admin.roles.${user.role}`) : user.role} · {user.email} ·{" "}
+                    {t("admin.users.since", { date: new Date(user.createdAt).toLocaleDateString(i18n.language) })}
                   </p>
                 </div>
-                {user.id !== session.user.id && (
+                {user.id !== session.user.id && canManageRole(session.user.role, user.role) && (
                   <Button variant="outline" size="sm" onClick={() => removeUser(user)}>
                     {t("admin.users.remove")}
                   </Button>
@@ -70,13 +74,14 @@ export const AdminUsers = () => {
         </CardContent>
       </Card>
 
-      <CreateAdminCard onCreated={loadUsers} />
+      <CreateAdminCard onCreated={loadUsers} canChooseRole={isDev(session.user.role)} />
       <ChangePasswordCard />
     </>
   );
 };
 
-const CreateAdminCard = ({ onCreated }: { onCreated: () => void }) => {
+/** A dev chooses the new account's role; a client's admin can only create admins. */
+const CreateAdminCard = ({ onCreated, canChooseRole }: { onCreated: () => void; canChooseRole: boolean }) => {
   const { t } = useTranslation();
   const [submitting, setSubmitting] = useState(false);
 
@@ -89,7 +94,7 @@ const CreateAdminCard = ({ onCreated }: { onCreated: () => void }) => {
       name: String(form.get("name")),
       email: String(form.get("email")),
       password: String(form.get("password")),
-      role: "admin",
+      role: canChooseRole && form.get("role") === "dev" ? "dev" : "admin",
     });
     setSubmitting(false);
     if (error) return toast.error(authErrorMessage(t, error));
@@ -120,6 +125,23 @@ const CreateAdminCard = ({ onCreated }: { onCreated: () => void }) => {
             <Label htmlFor="new-password">{t("login.password")}</Label>
             <Input id="new-password" name="password" type="password" required minLength={MIN_PASSWORD_LENGTH} autoComplete="new-password" />
           </div>
+          {canChooseRole && (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="new-role">{t("admin.users.role")}</Label>
+              <select
+                id="new-role"
+                name="role"
+                defaultValue="admin"
+                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                {roles.map((role) => (
+                  <option key={role} value={role}>
+                    {t(`admin.roles.${role}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <p className="text-sm text-muted-foreground sm:col-span-3">{t("admin.users.passwordHint", { count: MIN_PASSWORD_LENGTH })}</p>
           <div>
             <Button type="submit" disabled={submitting}>
