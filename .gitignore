@@ -26,8 +26,10 @@ dist-ssr
 # Secrets
 .env
 
-# Local backups (BACKUP_DIR in development)
-backups/
+# Local backups (BACKUP_DIR in development). Anchored so that the
+# server/src/backups source folder is not ignored.
+/backups/
+/server/backups/
 
 # Test coverage reports (pnpm test)
 coverage/
